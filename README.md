@@ -11,6 +11,34 @@ brew install libusb                           # USB access (pyusb)
 Only one program can hold the scope's USB connection: quit EEZ Studio or Rigol's software first.
 For LAN, pass `-r TCPIP::<ip>::INSTR` to any scope command.
 
+## Claude Code skill
+
+[`skill/rigol-scope`](skill/rigol-scope/SKILL.md) is a [Claude Code](https://claude.com/claude-code)
+skill that drives the scope through `dho`. It covers:
+
+- **Wiring checks:** asking where each probe is clipped, then checking that against the data.
+- **The single-shot workflow:** arm, have you power-cycle the board, capture, and check the
+  capture contains the event.
+- **Trigger choice:** setting the level above contact bounce, and picking the timebase and
+  pre-trigger time from RC delays.
+- **Analysis:** going from `timeline` to `edges` to `at`, and reading a serial log off a probed TX pin.
+- **Lessons from past debugging:** measuring at the instant a pin is sampled, and spotting a board
+  that's back-powered while "off".
+
+It also includes [`decode_uart.py`](skill/rigol-scope/decode_uart.py), a standalone UART decoder
+for any capture CSV, which runs with `uv run` even where the package isn't installed.
+
+To add the skill, link it into your personal skills folder so it stays in step with this repo:
+
+```bash
+mkdir -p ~/.claude/skills
+ln -sfn ~/git/rigol-dho/skill/rigol-scope ~/.claude/skills/rigol-scope
+```
+
+Start a new Claude Code session; `rigol-scope` then appears in its skill list, and Claude uses it
+when you ask for scope measurements or captures. To add it to a single project instead, link it
+into that project's `.claude/skills/` folder. Install `dho` (above) first, since the skill calls it.
+
 ## Capturing
 
 ```bash
